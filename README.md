@@ -1,13 +1,9 @@
-# ODM on Setonix — setup
+# Open Drone Map on Setonix
 
-Note: this pipeline uses the **ODM command-line** container
-(`opendronemap/odm`), not **WebODM** (a separate browser-GUI project,
-Docker-Compose-based - a different setup entirely, ask if you want that
-instead).
+Note: this pipeline uses the [ODM command-line](https://github.com/opendronemap/ODM).
 
 Everything here runs through **Nextflow** (`main.nf` + `nextflow.config`) —
-one pipeline, download through final data products, on Setonix's Slurm
-scheduler.
+one pipeline, download through final data products, on Setonix's Slurm scheduler.
 
 
 ## 1. Get the ODM container
@@ -112,10 +108,12 @@ This pipeline has been load tested with a dataset of ~5,000 46MPixel images.
 
 We have tried to optimise each step to require the minimum resources (queue type, CPU, RAM, walltime),
 to avoid long wait times in the queue.
+This may need tweaking.
 
-This may need tweaking. See queues available: `sinfo -o "%P %l %m"`
+See queues available: `sinfo -o "%P %l %m"`: (`work`, `long`, `highmem`, `copy`);
+and their [max walltime, CPU, RAM](https://pawsey.atlassian.net/wiki/spaces/US/pages/51925964/Job+Scheduling#Slurm-partitions).
 
-(`work`, `long`, `highmem`, `copy`)
+Parameters direcctly in `nextflow.config`.
 
 
 
