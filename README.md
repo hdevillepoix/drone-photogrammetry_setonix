@@ -58,6 +58,17 @@ module load nextflow/25.10.4
 nextflow run main.nf                               # download + fast orthophoto + dense point cloud + final products
 ```
 
+Every run (including `-resume`) starts with a pre-flight check on the node
+you launched from, and stops before submitting any job if something is wrong. It checks that:
+- `config.sh` has every setting it needs
+- the Singularity module loads, and the ODM image exists and runs
+- `PROJECT_DIR` is writable
+- `rclone` is available and each `S3_SOURCES` entry can be listed (or, if
+  nothing is to be downloaded, that `images/` isn't empty)
+- your account can submit to each Slurm partition the run will use
+
+All problems are listed at once. The checks are in `bin/preflight.sh`.
+
 Extra options:
 
 `-resume`: Useful if a stage fails and you don't want to restart from scratch (e.g. a walltime kill, more RAM required etc.).

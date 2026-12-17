@@ -1,7 +1,7 @@
 #!/usr/bin/env nextflow
 
 /*
- * Orchestrates DOWNLOAD -> FEATURES -> RECONSTRUCT -> FINISH_PREVIEW ->
+ * Orchestrates PREFLIGHT -> DOWNLOAD -> FEATURES -> RECONSTRUCT -> FINISH_PREVIEW ->
  * DENSE_POINTCLOUD -> FULL_PRODUCTS as one pipeline, on Setonix's Slurm
  * scheduler. Each stage's resource shape (cpus/memory/time/queue) is set
  * in nextflow.config, not here - see that file's comments and NOTES.md for
@@ -28,28 +28,32 @@
  *   nextflow run main.nf -resume   # after a failure/edit, skips completed stages
  */
 
-process CHECK_ODM_SIF {
-    // Fails fast, locally, before any Slurm job (download or otherwise) is
-    // submitted, if the ODM container hasn't been pulled - see README.md
-    // §1. Without this, a missing $ODM_SIF only surfaces once FEATURES (or
-    // even DOWNLOAD) actually starts running on an allocated node, which
-    // can mean a real queue wait for a mistake that was knowable upfront.
+process PREFLIGHT {
+    // Fails fast, locally, before any Slurm job is submitted, on mistakes
+    // that would otherwise only surface after a real queue wait: broken
+    // module, missing/broken ODM image, unreachable S3 source, bad
+    // account/partition... The checks themselves are in bin/preflight.sh.
+    //
+    // `module` is deliberately the same directive the real stages use, so
+    // a module that no longer exists fails here first.
     executor 'local'
+    module params.singularity_module
+    cache false     // run the checks on every run, including -resume
+    debug true      // show the report in the terminal
 
     input:
     path config_file
 
+    // Not config_file, unlike the other processes: cache false means a new
+    // work dir (so a new path) each run, which would invalidate every
+    // downstream stage on -resume.
     output:
-    path config_file, emit: done
+    val true, emit: ok
 
     script:
     """
-    source ${config_file}
-    if [ ! -f "\${ODM_SIF}" ]; then
-      echo "ERROR: ODM_SIF (\${ODM_SIF}) not found - pull it first, see README.md §1" >&2
-      exit 1
-    fi
-    echo "ODM_SIF found: \${ODM_SIF}"
+    preflight.sh ${config_file} '${params.singularity_module}' '${params.account}' \\
+      ${params.skip_download} ${params.download_local} ${params.fast_orthophoto_only}
     """
 }
 
@@ -260,8 +264,12 @@ process FULL_PRODUCTS {
 workflow {
     config_ch = Channel.fromPath(params.config_file)
 
-    CHECK_ODM_SIF(config_ch)
-    checked_ch = CHECK_ODM_SIF.out.done
+    // Everything below hangs off checked_ch, so nothing starts until the
+    // checks pass. It carries the original config.sh path - see PREFLIGHT.
+    PREFLIGHT(config_ch)
+    checked_ch = PREFLIGHT.out.ok
+        .combine(config_ch)
+        .map { _ok, config_file -> config_file }
 
     // --skip_download true bypasses LIST_SOURCES/DOWNLOAD altogether and
     // assumes PROJECT_DIR/images/ is already populated by some other
