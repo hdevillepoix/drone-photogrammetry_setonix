@@ -13,7 +13,7 @@ pull the image itself (compute nodes generally can't reach the internet the
 way login nodes can):
 
 ```bash
-module load singularity/4.1.0-nompi
+module load singularity/4.3.5-nompi
 mkdir -p $MYSOFTWARE $MYSCRATCH/odm_projects
 cd $MYSOFTWARE
 singularity pull docker://opendronemap/odm:latest
@@ -54,7 +54,7 @@ comma-separated**.
 ```bash
 git clone git@github.com:hdevillepoix/drone-photogrammetry_setonix.git
 cd drone-photogrammetry_setonix
-module load nextflow/25.04.6
+module load nextflow/25.10.4
 nextflow run main.nf                               # download + fast orthophoto + dense point cloud + final products
 ```
 

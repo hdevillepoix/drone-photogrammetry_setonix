@@ -18,7 +18,7 @@ RCLONE_TRANSFERS=16
 RCLONE_CHECKERS=16
 
 ODM_SIF=$MYSOFTWARE/odm_latest.sif
-SINGULARITY_MODULE=singularity/4.1.0-nompi
+SINGULARITY_MODULE=singularity/4.3.5-nompi
 
 # Must match between FEATURES/FINISH_PREVIEW and DENSE_POINTCLOUD — the
 # latter reuses FEATURES/RECONSTRUCT's opensfm cache.

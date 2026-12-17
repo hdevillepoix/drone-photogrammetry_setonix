@@ -23,7 +23,7 @@
  * rerun if config changed" does.
  *
  * Run from this directory:
- *   module load nextflow/25.04.6
+ *   module load nextflow/25.10.4
  *   nextflow run main.nf
  *   nextflow run main.nf -resume   # after a failure/edit, skips completed stages
  */
